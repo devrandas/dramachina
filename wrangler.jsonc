@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dracin",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-12-13",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": ".open-next/assets",
