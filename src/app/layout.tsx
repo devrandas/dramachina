@@ -8,8 +8,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "SekaiDrama - Streaming Drama Pendek",
-  description: "Nonton drama pendek gratis dan tanpa iklan di SekaiDrama.",
+  title: "Drax — Short Drama",
+  description: "Discover and watch short dramas on Drax.",
+  applicationName: "Drax",
+  keywords: ["Drax", "short drama", "vertical drama", "streaming drama"],
+  openGraph: { title: "Drax — Short Drama", description: "Discover and watch short dramas on Drax.", siteName: "Drax", type: "website" },
+  icons: { icon: "/drax-icon.svg" },
 };
 
 export default function RootLayout({

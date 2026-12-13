@@ -132,7 +132,7 @@ export default function QrisDonationPopup() {
 
             <p className="text-xs sm:text-sm text-zinc-300/90 leading-relaxed">
               {t.donation.descriptionPrefix}{" "}
-              <span className="font-semibold text-white">SekaiDrama</span>
+              <span className="font-semibold text-white">Drax</span>
               {t.donation.descriptionSuffix}
             </p>
 
@@ -217,7 +217,7 @@ export default function QrisDonationPopup() {
 
               <a
                 href="/qris.jpg"
-                download="SekaiDrama-QRIS.jpg"
+                download="Drax-QRIS.jpg"
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-medium text-zinc-200 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />

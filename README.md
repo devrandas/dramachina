@@ -1,122 +1,60 @@
-# SekaiDrama
+# Drax — Short Drama
 
-[![License](https://img.shields.io/github/license/Sansekai/SekaiDrama)](https://github.com/Sansekai/SekaiDrama/blob/main/LICENSE)
-[![Repository](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/Sansekai/SekaiDrama)
+Drax is a short-drama streaming web application built with Next.js. This repository includes a Cloudflare Workers deployment setup using OpenNext.
 
-![Preview](public/preview.png)
+## Requirements
+- Node.js 20 or newer
+- npm
+- Cloudflare account for deployment
 
-SekaiDrama adalah platform streaming drama pendek (vertical drama) modern yang menampilkan konten dari bebebrapa platform populer. Dibangun dengan teknologi web terkini untuk performa maksimal dan pengalaman pengguna yang premium.
+## Local development
 
-## Persyaratan Sistem
-Sebelum memulai, pastikan komputer Anda sudah terinstall:
-- [Node.js](https://nodejs.org/) (Versi 18 LTS atau 20 LTS disarankan)
-- Git (Opsional)
-
-## Panduan Instalasi (Localhost)
-
-Ikuti langkah-langkah berikut untuk menjalankan project ini di komputer Anda:
-
-### 1. Clone Repository
-1.  Buka terminal (Command Prompt/PowerShell).
-2.  Clone repository ini ke komputer Anda:
-    ```bash
-    git clone https://github.com/Sansekai/SekaiDrama.git
-    ```
-3.  Masuk ke folder project:
-    ```bash
-    cd SekaiDrama
-    ```
-
-### 2. Install Dependencies
-Install semua library yang dibutuhkan project ini:
 ```bash
 npm install
-# atau jika menggunakan yarn
-yarn install
-# atau pnpm
-pnpm install
-```
-
-### 3. Konfigurasi Environment Variable
-Salin file bernama `.env.example` menjadi `.env`
-
-### 4. Jalankan Development Server
-Mulai server lokal untuk pengembangan:
-```bash
+cp .env.example .env.local
 npm run dev
 ```
 
-Buka browser dan kunjungi [http://localhost:3000](http://localhost:3000).
+Open http://localhost:3000.
 
-## Script Perintah
-| Command | Fungsi |
-|---------|--------|
-| `npm run dev` | Menjalankan server development |
-| `npm run build` | Membuat build production |
-| `npm run start` | Menjalankan build production |
-| `npm run lint` | Cek error coding style (Linting) |
+## Cloudflare preview
 
-## Struktur Folder
-```text
-src/
-├── app/                    # Halaman & Routing (Next.js App Router)
-│   ├── (auth)/             # Route Group untuk fitur Login/Register
-│   ├── (main)/             # Route Group untuk konten utama (Home, Search)
-│   ├── api/                # API Routes untuk integrasi backend
-│   ├── drama/              # Halaman detail & Video player
-│   └── layout.tsx          # Root layout aplikasi
-├── components/             # Reusable UI Components
-│   ├── ui/                 # Base components (Shadcn UI)
-│   ├── player/             # Komponen khusus video player
-│   ├── cards/              # Komponen card drama/koleksi
-│   └── layouts/            # Navbar, Sidebar, Footer
-├── hooks/                  # Custom React Hooks (useAuth, usePlayer, dll)
-├── lib/                    # Helper functions & konfigurasi library (Prisma, Axios)
-├── services/               # Logic fetching data & business logic
-├── types/                  # TypeScript interfaces & types definitions
-└── styles/                 # Global CSS & Tailwind configuration
+```bash
+npm install
+npm run preview
 ```
 
-## Kustomisasi
+## Deploy to Cloudflare Workers
 
-### Menghapus Popup Donasi QRIS
+Authenticate Wrangler first:
 
-Jika Anda ingin menghapus popup donasi yang muncul di halaman detail, Anda dapat memberikan komentar pada pemanggilan komponen `QrisDonationPopup` di dalam file `src/app/detail/layout.tsx`.
-
-Ubah kode berikut:
-
-```tsx
-import QrisDonationPopup from '@/components/QrisDonationPopup';
-
-export default function DetailLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      {children}
-      <QrisDonationPopup />
-    </>
-  );
-}
+```bash
+npx wrangler login
 ```
 
-Menjadi seperti ini:
+Then deploy:
 
-```tsx
-import QrisDonationPopup from '@/components/QrisDonationPopup';
-
-export default function DetailLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <>
-      {children}
-      {/* <QrisDonationPopup /> */}
-    </>
-  );
-}
+```bash
+npm run deploy
 ```
+
+The Worker configuration is in `wrangler.jsonc`. OpenNext generates the `.open-next` output during the build.
+
+## Environment variables
+
+Set variables in Cloudflare Workers settings or with Wrangler secrets/vars as appropriate. `NEXT_PUBLIC_CRYPTO_SECRET` is intentionally blank in `.env.example`; obtain the correct value from the API/provider documentation if the application requires it. Do not invent a provider key or publish private credentials.
+
+The current API base URL is `https://api.sansekai.my.id/api`. Its availability, terms, and permission to use its content have not been independently verified.
+
+## Before production
+- Verify the upstream API and content rights.
+- Replace or remove `public/qris.jpg` and the donation popup if the QRIS code is not yours.
+- Configure any required provider key.
+- Run a production build and test all pages, search, playback, and API routes.
+
+## Scripts
+- `npm run dev` — local development
+- `npm run build` — Next.js build
+- `npm run preview` — local Cloudflare preview
+- `npm run deploy` — deploy to Cloudflare Workers
+- `npm run upload` — upload without deploying

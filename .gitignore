@@ -41,3 +41,7 @@ dramanova_notes.md
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/.open-next/
+/.wrangler/
+cloudflare-env.d.ts

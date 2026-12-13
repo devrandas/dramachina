@@ -4,7 +4,7 @@ import { create } from "zustand";
 
 export type Language = "id" | "en";
 
-export const LANGUAGE_STORAGE_KEY = "sekaidrama_lang";
+export const LANGUAGE_STORAGE_KEY = "drax_lang";
 
 function getInitialLanguage(): Language {
   if (typeof window !== "undefined") {

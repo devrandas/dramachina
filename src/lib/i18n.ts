@@ -92,7 +92,7 @@ const translations = {
     },
     donation: {
       badge: "100% Gratis & Tanpa Iklan",
-      title: "Dukung SekaiDrama Terus Aktif!",
+      title: "Dukung Drax Terus Aktif!",
       descriptionPrefix: "Setiap donasi kamu membantu menjaga server tetap ngebut, bebas iklan, dan menambah platform drama baru di",
       descriptionSuffix: ".",
       perkAdFree: "Tanpa Iklan",
@@ -203,7 +203,7 @@ const translations = {
     },
     donation: {
       badge: "100% Free & Ad-Free",
-      title: "Keep SekaiDrama Free & Growing!",
+      title: "Keep Drax Free & Growing!",
       descriptionPrefix: "Every contribution helps keep our servers fast, ad-free, and lets us add more drama platforms on",
       descriptionSuffix: ".",
       perkAdFree: "Ad-Free",
@@ -218,7 +218,7 @@ const translations = {
       copied: "Address Copied!",
       networkWarning: (network: string) =>
         `Please make sure to select the ${network} network when sending USDT.`,
-      thankYouNote: "Thank you for supporting SekaiDrama!",
+      thankYouNote: "Thank you for supporting Drax!",
       closeIn: (seconds: number) => `Close in ${seconds}s`,
       continueWatching: "Continue Watching",
     },
