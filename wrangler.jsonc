@@ -2,8 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "drax",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-12-13",
   "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drax-admin-db",
+      "database_id": "d0631a94-0192-4be0-90fc-446e959aa445"
+    }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
