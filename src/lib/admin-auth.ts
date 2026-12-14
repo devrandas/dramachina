@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 
 const COOKIE_NAME = "drax_admin_session";
@@ -11,10 +12,13 @@ type AdminEnv = {
 };
 
 function getAdminEnv(): AdminEnv {
-  const context = (globalThis as typeof globalThis & {
-    process?: { env?: AdminEnv };
-  }).process;
-  return context?.env || {};
+  try {
+    const context = getCloudflareContext() as unknown as { env?: AdminEnv };
+    if (context.env) return context.env;
+  } catch {
+    // Local development may use .env.local instead of Worker bindings.
+  }
+  return process.env as AdminEnv;
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -53,10 +57,6 @@ export function adminConfigurationReady(): boolean {
   return Boolean(env.ADMIN_EMAIL && env.ADMIN_PASSWORD && env.ADMIN_SESSION_SECRET);
 }
 
-export function configuredAdminEmail(): string {
-  return getAdminEnv().ADMIN_EMAIL || "";
-}
-
 export async function verifyAdminCredentials(email: string, password: string): Promise<boolean> {
   const env = getAdminEnv();
   if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET) return false;
@@ -74,8 +74,9 @@ export async function createAdminSession(email: string): Promise<string> {
 }
 
 export async function isAdminRequest(request: NextRequest | Request): Promise<boolean> {
-  const secret = getAdminEnv().ADMIN_SESSION_SECRET;
-  if (!secret) return false;
+  const env = getAdminEnv();
+  const secret = env.ADMIN_SESSION_SECRET;
+  if (!secret || !env.ADMIN_EMAIL) return false;
   const cookieHeader = request.headers.get("cookie") || "";
   const cookie = cookieHeader.split(";").map((part) => part.trim())
     .find((part) => part.startsWith(`${COOKIE_NAME}=`));
@@ -90,10 +91,9 @@ export async function isAdminRequest(request: NextRequest | Request): Promise<bo
     if (!constantTimeEqual(signature, expected)) return false;
     const decoded = new TextDecoder().decode(fromBase64Url(payload));
     const session = JSON.parse(decoded) as { email?: string; exp?: number };
-    const env = getAdminEnv();
     return Boolean(
       session.email &&
-      session.email.toLowerCase() === (env.ADMIN_EMAIL || "").toLowerCase() &&
+      session.email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase() &&
       typeof session.exp === "number" &&
       session.exp > Math.floor(Date.now() / 1000)
     );
