@@ -187,7 +187,7 @@ export default function AdminPage() {
             <button onClick={() => setMode("api")} className={`rounded-xl px-4 py-2 text-sm font-semibold ${mode === "api" ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>Ambil dari API</button>
           </div>
           <div className="grid gap-4 md:grid-cols-[220px_1fr]">
-            <label className="space-y-2 text-sm"><span className="font-medium">Simpan ke bagian</span><select value={section} onChange={(e) => setSection(e.target.value as "trending" | "foryou")} className="w-full rounded-xl border border-border bg-background px-3 py-3"><option value="trending">Trending</option><option value="foryou">For You</option></select></label>
+            <label className="space-y-2 text-sm"><span className="font-medium">Simpan ke bagian</span><select value={section} onChange={(e) => { const next = e.target.value as "trending" | "foryou"; setSection(next); setEndpoint(`https://api.sansekai.my.id/api/pinedrama/${next}?lang=id`); }} className="w-full rounded-xl border border-border bg-background px-3 py-3"><option value="trending">Trending</option><option value="foryou">For You</option></select></label>
             {mode === "api" ? (
               <label className="space-y-2 text-sm"><span className="font-medium">Endpoint API PineDrama</span><div className="flex gap-2"><Link2 className="mt-3 shrink-0 text-muted-foreground" size={18} /><input value={endpoint} onChange={(e) => setEndpoint(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-3 text-sm" /></div><span className="text-xs text-muted-foreground">Hanya domain API PineDrama yang diizinkan.</span></label>
             ) : (
