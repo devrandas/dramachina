@@ -8,12 +8,11 @@ export async function GET(req: NextRequest) {
   try {
     const cursor = req.nextUrl.searchParams.get("cursor") || "1";
     const lang = getRequestLanguage(req);
-    const offset = /^\d+$/.test(cursor) ? Number(cursor) : 0;
+    // The provider's first-page cursor is "1"; our D1 pagination uses zero-based offsets.
+    const offset = cursor === "1" ? 0 : /^\d+$/.test(cursor) ? Number(cursor) : 0;
     const manual = await readManualCatalog("foryou", offset, 16);
 
-    if (manual?.collections.length) {
-      return encryptedResponse(manual);
-    }
+    if (manual) return encryptedResponse(manual);
 
     const res = await fetch(
       `${UPSTREAM_API}/pinedrama/foryou?cursor=${encodeURIComponent(cursor)}&lang=${lang}`,
