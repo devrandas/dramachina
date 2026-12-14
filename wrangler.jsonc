@@ -11,6 +11,15 @@
       "database_id": "d0631a94-0192-4be0-90fc-446e959aa445"
     }
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "drax-admin-preview",
+        "database_id": "007245d5-d879-4dd0-afbe-39d1d99c9b82"
+      }
+    ]
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
