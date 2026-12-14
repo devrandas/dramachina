@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
       json?: unknown;
       endpoint?: string;
     };
-    const section = section;
+    const section = body.section;
     if (!section || !validSection(section)) {
       return NextResponse.json({ error: "Pilih bagian Trending atau For You." }, { status: 400 });
     }
