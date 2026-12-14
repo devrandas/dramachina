@@ -1,25 +1,34 @@
 import { NextRequest } from "next/server";
 import { encryptedResponse, getRequestLanguage } from "@/lib/api-utils";
+import { readManualCatalog } from "@/lib/catalog-db";
 
 const UPSTREAM_API = process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.sansekai.my.id/api";
 const HEADERS = { "User-Agent": "okhttp/4.12.0" };
 
 export async function GET(req: NextRequest) {
   try {
-    const lang = getRequestLanguage(req);
+    const manual = await readManualCatalog("trending", 0, 100);
+    if (manual?.collections.length) {
+      return encryptedResponse({
+        has_more: manual.has_more,
+        cursor: manual.cursor,
+        collections: manual.collections,
+      });
+    }
 
-    // Page 1
-    const res1 = await fetch(`${UPSTREAM_API}/pinedrama/trending?cursor=1&lang=${lang}`, { headers: HEADERS });
+    const lang = getRequestLanguage(req);
+    const res1 = await fetch(`${UPSTREAM_API}/pinedrama/trending?cursor=1&lang=${lang}`, {
+      headers: HEADERS,
+      cache: "no-store",
+    });
     if (!res1.ok) throw new Error(`Failed to fetch pinedrama trending page 1: ${res1.status}`);
     const page1 = await res1.json();
-
     const allCollections = [...(page1.collections || [])];
 
-    // Page 2 — use cursor from page 1
     if (page1.has_more && page1.cursor) {
       const res2 = await fetch(
         `${UPSTREAM_API}/pinedrama/trending?cursor=${encodeURIComponent(page1.cursor)}&lang=${lang}`,
-        { headers: HEADERS }
+        { headers: HEADERS, cache: "no-store" }
       );
       if (res2.ok) {
         const page2 = await res2.json();
@@ -27,11 +36,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    return encryptedResponse({
-      has_more: false,
-      cursor: null,
-      collections: allCollections,
-    });
+    return encryptedResponse({ has_more: false, cursor: null, collections: allCollections });
   } catch (error) {
     console.error("PineDrama trending fetch error:", error);
     return encryptedResponse(
