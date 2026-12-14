@@ -116,7 +116,8 @@ export async function POST(request: NextRequest) {
       json?: unknown;
       endpoint?: string;
     };
-    if (!validSection(String(body.section || ""))) {
+    const section = section;
+    if (!section || !validSection(section)) {
       return NextResponse.json({ error: "Pilih bagian Trending atau For You." }, { status: 400 });
     }
 
@@ -133,7 +134,7 @@ export async function POST(request: NextRequest) {
       ) {
         return NextResponse.json({ error: "API hanya boleh dari endpoint resmi PineDrama api.sansekai.my.id." }, { status: 400 });
       }
-      if (!endpoint.pathname.endsWith(`/${body.section}`)) {
+      if (!endpoint.pathname.endsWith(`/${section}`)) {
         return NextResponse.json({ error: "Endpoint API harus sesuai dengan bagian katalog yang dipilih." }, { status: 400 });
       }
 
@@ -166,11 +167,11 @@ export async function POST(request: NextRequest) {
     }
 
     const items = parseCollections(input);
-    await importCollections(body.section, items, source);
+    await importCollections(section, items, source);
     return NextResponse.json({
       ok: true,
       imported: items.length,
-      section: body.section,
+      section: section,
       source,
       has_more: Boolean((input as { has_more?: boolean })?.has_more),
       cursor: (input as { cursor?: string })?.cursor || null,
