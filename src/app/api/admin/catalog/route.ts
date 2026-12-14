@@ -131,14 +131,33 @@ export async function POST(request: NextRequest) {
       ) {
         return NextResponse.json({ error: "API hanya boleh dari endpoint resmi PineDrama api.sansekai.my.id." }, { status: 400 });
       }
-      const response = await fetch(endpoint.toString(), {
-        cache: "no-store",
-        headers: { "User-Agent": "okhttp/4.12.0", accept: "application/json" },
-      });
-      if (!response.ok) {
-        return NextResponse.json({ error: `API PineDrama merespons HTTP ${response.status}.` }, { status: 502 });
+      if (!endpoint.pathname.endsWith(`/${body.section}`)) {
+        return NextResponse.json({ error: "Endpoint API harus sesuai dengan bagian katalog yang dipilih." }, { status: 400 });
       }
-      input = await response.json();
+
+      const collections: unknown[] = [];
+      let hasMore = false;
+      let nextCursor: string | null = null;
+      let lastCursor = "";
+      for (let page = 0; page < 20 && collections.length < 500; page++) {
+        const response = await fetch(endpoint.toString(), {
+          cache: "no-store",
+          headers: { "User-Agent": "okhttp/4.12.0", accept: "application/json" },
+        });
+        if (!response.ok) {
+          return NextResponse.json({ error: `API PineDrama merespons HTTP ${response.status}.` }, { status: 502 });
+        }
+        const pageData = await response.json() as { collections?: unknown[]; has_more?: boolean; cursor?: string | null };
+        if (Array.isArray(pageData.collections)) {
+          collections.push(...pageData.collections.slice(0, 500 - collections.length));
+        }
+        hasMore = Boolean(pageData.has_more);
+        nextCursor = pageData.cursor || null;
+        if (!hasMore || !nextCursor || nextCursor === lastCursor || collections.length >= 500) break;
+        lastCursor = nextCursor;
+        endpoint.searchParams.set("cursor", nextCursor);
+      }
+      input = { collections, has_more: hasMore, cursor: nextCursor };
       source = "api";
     } else {
       input = typeof body.json === "string" ? JSON.parse(body.json) : body.json;
