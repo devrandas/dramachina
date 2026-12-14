@@ -12,19 +12,23 @@ type AdminEnv = {
 };
 
 function getAdminEnv(): AdminEnv {
+  let cloudflareEnv: AdminEnv = {};
   try {
     const context = getCloudflareContext() as unknown as { env?: AdminEnv };
-    if (context.env) return context.env;
+    cloudflareEnv = context.env || {};
   } catch {
     // Local development may use .env.local instead of Worker bindings.
   }
-  return process.env as AdminEnv;
+
+  // OpenNext exposes Worker runtime variables and secrets through process.env.
+  // Keep Cloudflare bindings as a fallback for compatible deployments.
+  return { ...cloudflareEnv, ...(process.env as AdminEnv) };
 }
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
 }
 
 function fromBase64Url(value: string): Uint8Array {
