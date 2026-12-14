@@ -45,23 +45,35 @@ async function sign(value: string, secret: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(value)));
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+async function constantTimeEqual(a: string, b: string): Promise<boolean> {
+  const [left, right] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(a)),
+    crypto.subtle.digest("SHA-256", encoder.encode(b)),
+  ]);
+  const leftBytes = new Uint8Array(left);
+  const rightBytes = new Uint8Array(right);
   let mismatch = 0;
-  for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  for (let i = 0; i < leftBytes.length; i++) mismatch |= leftBytes[i] ^ rightBytes[i];
   return mismatch === 0;
 }
 
 export function adminConfigurationReady(): boolean {
   const env = getAdminEnv();
-  return Boolean(env.ADMIN_EMAIL && env.ADMIN_PASSWORD && env.ADMIN_SESSION_SECRET);
+  return Boolean(
+    env.ADMIN_EMAIL &&
+    env.ADMIN_PASSWORD && env.ADMIN_PASSWORD.length >= 12 &&
+    env.ADMIN_SESSION_SECRET && env.ADMIN_SESSION_SECRET.length >= 32
+  );
 }
 
 export async function verifyAdminCredentials(email: string, password: string): Promise<boolean> {
   const env = getAdminEnv();
   if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET) return false;
-  return constantTimeEqual(email.trim().toLowerCase(), env.ADMIN_EMAIL.trim().toLowerCase())
-    && constantTimeEqual(password, env.ADMIN_PASSWORD);
+  const [emailMatches, passwordMatches] = await Promise.all([
+    constantTimeEqual(email.trim().toLowerCase(), env.ADMIN_EMAIL.trim().toLowerCase()),
+    constantTimeEqual(password, env.ADMIN_PASSWORD),
+  ]);
+  return emailMatches && passwordMatches;
 }
 
 export async function createAdminSession(email: string): Promise<string> {
@@ -88,7 +100,7 @@ export async function isAdminRequest(request: NextRequest | Request): Promise<bo
 
   try {
     const expected = toBase64Url(await sign(payload, secret));
-    if (!constantTimeEqual(signature, expected)) return false;
+    if (!(await constantTimeEqual(signature, expected))) return false;
     const decoded = new TextDecoder().decode(fromBase64Url(payload));
     const session = JSON.parse(decoded) as { email?: string; exp?: number };
     return Boolean(
