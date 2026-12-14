@@ -98,9 +98,10 @@ export function proxy(request: NextRequest) {
   const isStreamProxy = STREAM_PROXY_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
+  const isAdminApi = pathname.startsWith("/api/admin/");
 
   // Verify signed API requests on JSON data endpoints
-  if (!isStreamProxy) {
+  // Admin routes use their own HTTP-only signed session cookie, not the public API signature.\n  if (!isStreamProxy && !isAdminApi) {
     const ts = request.headers.get("x-sd-ts");
     const nonce = request.headers.get("x-sd-nonce");
     const sig = request.headers.get("x-sd-sig");
