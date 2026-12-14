@@ -81,7 +81,7 @@ async function importCollections(section: Section, items: Collection[], source: 
       item.label_hot ? 1 : 0, item.label_new ? 1 : 0, item.cover, index, source
     )
   );
-  await db.batch(statements);
+  for (let index = 0; index < statements.length; index += 50) {\n    await db.batch(statements.slice(index, index + 50));\n  }
   await db.prepare(
     "INSERT INTO admin_audit_log (actor_email, action, detail) VALUES (?, ?, ?)"
   ).bind("admin", "catalog_import", JSON.stringify({ section, source, count: items.length })).run();
