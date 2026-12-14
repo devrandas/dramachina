@@ -17,7 +17,7 @@ type CatalogItem = {
 const DEFAULT_ENDPOINT = "https://api.sansekai.my.id/api/pinedrama/trending?lang=id";
 
 export default function AdminPage() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState("rockstylemelayu@gmail.com");
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [configured, setConfigured] = useState(true);
