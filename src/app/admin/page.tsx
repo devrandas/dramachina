@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FileJson, Film, RefreshCw, Upload, LogOut, Trash2, CheckCircle2, AlertCircle, Database, Link2 } from "lucide-react";
+import { FileJson, Film, RefreshCw, Upload, LogOut, Trash2, CheckCircle2, AlertCircle, Database, Link2, Eye, EyeOff } from "lucide-react";
 
 type CatalogItem = {
   section: "trending" | "foryou";
@@ -19,6 +19,7 @@ const DEFAULT_ENDPOINT = "https://api.sansekai.my.id/api/pinedrama/trending?lang
 export default function AdminPage() {
   const [email, setEmail] = useState("rockstylemelayu@gmail.com");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [configured, setConfigured] = useState(true);
   const [mode, setMode] = useState<"manual" | "api">("manual");
@@ -154,7 +155,7 @@ export default function AdminPage() {
           </div>
           {!configured && <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">Admin belum dikonfigurasi. Tambahkan ADMIN_EMAIL, ADMIN_PASSWORD, dan ADMIN_SESSION_SECRET di Cloudflare Worker Settings → Variables and Secrets.</p>}
           <label className="block space-y-2 text-sm"><span>Email admin</span><input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="username" required className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none focus:border-primary" placeholder="admin@example.com" /></label>
-          <label className="block space-y-2 text-sm"><span>Password</span><input value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete="current-password" required className="w-full rounded-xl border border-border bg-background px-4 py-3 outline-none focus:border-primary" placeholder="Password admin" /></label>
+          <label className="block space-y-2 text-sm"><span>Password</span><div className="relative"><input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} autoComplete="current-password" required className="w-full rounded-xl border border-border bg-background px-4 py-3 pr-12 outline-none focus:border-primary" placeholder="Password admin" /><button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute inset-y-0 right-0 flex items-center justify-center px-4 text-muted-foreground transition-colors hover:text-foreground" aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div></label>
           {error && <p className="text-sm text-red-400">{error}</p>}
           <button disabled={busy} className="w-full rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{busy ? "Memeriksa..." : "Masuk Dashboard"}</button>
           <p className="text-center text-xs text-muted-foreground">Akses admin dilindungi session cookie HTTP-only.</p>
