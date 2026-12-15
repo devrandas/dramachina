@@ -3,7 +3,9 @@
   "name": "dracin",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-13",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -15,5 +17,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  },
+  "keep_vars": true
 }
